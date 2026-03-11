@@ -1,0 +1,78 @@
+# Step 1 — Drugstore Card Component — Implementation Plan
+
+Build a Vue 3 feature that fetches on-duty drugstores from the Chilean MINSAL API, sorts them by distance to the user's actual geolocation, and renders them as stylish cards using BEM CSS. All logic lives in a composable; the SFC only consumes and renders.
+
+## Proposed Changes
+
+### Vite Config (CORS proxy)
+
+#### [MODIFY] [vite.config.js](file:///y:/vuejs-cc/session16/drugstores/vite.config.js)
+
+Add a dev-server proxy to `https://midas.minsal.cl` so the browser fetch isn't blocked by CORS.
+
+---
+
+### Composable
+
+#### [NEW] [useDrugstore.js](file:///y:/vuejs-cc/session16/drugstores/src/composables/useDrugstore.js)
+
+Exports [useDrugstore()](file:///y:/vuejs-cc/session16/drugstores/src/composables/useDrugstore.js#26-105) returning:
+
+| Ref / Function | Purpose |
+|---|---|
+| `drugstores` | Reactive list of **all** mapped drugstores, sorted by distance |
+| `visibleDrugstores` | Computed slice based on `limit` |
+| `limit` | `ref(10)` — how many to show |
+| `loading` | Boolean loading state |
+| `error` | Error message or `null` |
+| `userLocation` | `{ latitude, longitude }` from Geolocation API |
+
+**Flow:**
+1. On call, request browser geolocation.
+2. Fetch `/api/getLocalesTurnos.php` (proxied).
+3. Map raw items → domain model (as specified in requirements).
+4. Compute Haversine distance to user, sort ascending.
+5. Expose `visibleDrugstores` as `computed(() => drugstores.value.slice(0, limit.value))`.
+
+---
+
+### Card Component
+
+#### [NEW] [DrugstoreCard.vue](file:///y:/vuejs-cc/session16/drugstores/src/components/DrugstoreCard.vue)
+
+- Receives a single `drugstore` prop (domain model object).
+- BEM block: `.drugstore-card`; elements: `__header`, `__name`, `__badge`, `__body`, `__field`, `__label`, `__value`, `__footer`, `__hours`.
+- Displays: name, commune, address, phone, opening/closing hours, date.
+- Modern dark-themed card with subtle gradients, border glow, and hover animation.
+
+---
+
+### App Shell
+
+#### [MODIFY] [App.vue](file:///y:/vuejs-cc/session16/drugstores/src/App.vue)
+
+- Uses [useDrugstore](file:///y:/vuejs-cc/session16/drugstores/src/composables/useDrugstore.js#26-105) composable.
+- Renders a filter control (radio buttons: 5 / 10 / 15 / 20) bound to `limit`.
+- Shows loading / error states.
+- `v-for` renders `<DrugstoreCard>` for each item in `visibleDrugstores`.
+- Modern dark UI with Google Font (Inter).
+
+---
+
+### HTML
+
+#### [MODIFY] [index.html](file:///y:/vuejs-cc/session16/drugstores/index.html)
+
+- Set `lang="es"` and update `<title>` to "Farmacias de Turno".
+- Add Google Fonts preconnect + Inter font link.
+
+## Verification Plan
+
+### Browser Testing
+
+1. Run `npm run dev` in `y:\vuejs-cc\session16\drugstores`.
+2. Open the local URL in the browser.
+3. Allow geolocation when prompted.
+4. Verify cards render with drugstore information.
+5. Change the filter radio button and confirm the visible card count updates.
+6. Verify cards are sorted by proximity (closest first, distance shown).

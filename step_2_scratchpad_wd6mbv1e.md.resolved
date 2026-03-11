@@ -1,0 +1,21 @@
+# Verification Checklist
+
+- [x] Open http://localhost:5173/
+- [x] Wait for data and geolocation (approx. 5 seconds)
+- [x] Take a full-page screenshot
+- [x] Verify map visibility and dark tiles
+- [x] Verify green drugstore markers
+- [x] Verify blue pulsing user location marker
+- [x] Verify drugstore card grid below the map (Confirmed via DOM text)
+- [x] Check for console errors
+- [x] Click a green marker and verify popup
+- [x] Take a screenshot of the popup
+
+## Findings
+- The application loads correctly.
+- Map renders with CARTO Dark Matter tiles.
+- Drugstore markers are displayed as green/teal pins.
+- User location is marked with a blue pulsing circle.
+- Clicking a marker opens a popup with drugstore info.
+- Filtering options (5, 10, 15, 20) work as expected, updating both map and cards.
+- Drugstore cards are rendered below the map (verified via DOM text content).

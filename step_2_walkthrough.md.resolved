@@ -1,0 +1,48 @@
+# Walkthrough — Farmacias de Turno (Phase 2: Map)
+
+## What was built
+
+Added a Leaflet map and extracted geolocation into a reusable [useUserLocation](file:///y:/vuejs-cc/session16/drugstores/src/composables/useUserLocation.js#17-71) composable.
+
+## Files changed
+
+| File | Action | Purpose |
+|---|---|---|
+| [useUserLocation.js](file:///y:/vuejs-cc/session16/drugstores/src/composables/useUserLocation.js) | **NEW** | Composable: geolocation + Haversine utility |
+| [useDrugstore.js](file:///y:/vuejs-cc/session16/drugstores/src/composables/useDrugstore.js) | **MODIFIED** | Consumes [useUserLocation](file:///y:/vuejs-cc/session16/drugstores/src/composables/useUserLocation.js#17-71); watches location to trigger fetch |
+| [DrugstoreMap.vue](file:///y:/vuejs-cc/session16/drugstores/src/components/DrugstoreMap.vue) | **NEW** | Leaflet map with dark tiles, user + drugstore markers |
+| [App.vue](file:///y:/vuejs-cc/session16/drugstores/src/App.vue) | **MODIFIED** | Integrates map between filter and card grid |
+| [package.json](file:///y:/vuejs-cc/session16/drugstores/package.json) | **MODIFIED** | Added `leaflet` dependency |
+
+## Architecture
+
+```mermaid
+graph LR
+  A["App.vue"] -->|uses| B["useDrugstore()"]
+  B -->|uses| C["useUserLocation()"]
+  C -->|geolocation| D["Browser API"]
+  A -->|renders| E["DrugstoreMap.vue"]
+  A -->|renders| F["DrugstoreCard.vue"]
+  E -->|Leaflet| G["CartoDB Dark Tiles"]
+```
+
+## Verification
+
+### Full page — map + cards
+![Full page with map and card grid](C:/Users/maple/.gemini/antigravity/brain/9ee4cd71-d9b1-4232-a579-17b4fe4c239a/full_page_drugstores_1773263028762.png)
+
+### Marker popup
+![Clicking a marker shows name, address, commune](C:/Users/maple/.gemini/antigravity/brain/9ee4cd71-d9b1-4232-a579-17b4fe4c239a/marker_popup_1773263057777.png)
+
+### Filter reactivity (20 markers)
+![Changing filter to 20 updates map markers](C:/Users/maple/.gemini/antigravity/brain/9ee4cd71-d9b1-4232-a579-17b4fe4c239a/cards_grid_final_attempt_1773263119534.png)
+
+### Browser recording
+![Full verification flow](C:/Users/maple/.gemini/antigravity/brain/9ee4cd71-d9b1-4232-a579-17b4fe4c239a/verify_map_feature_1773262974755.webp)
+
+- ✅ Dark Leaflet map with CartoDB Dark Matter tiles
+- ✅ Blue pulsing user location marker
+- ✅ Green SVG drugstore markers with dark-themed popups
+- ✅ Filter (5/10/15/20) reactively updates map markers
+- ✅ Card grid renders below the map
+- ✅ No console errors

@@ -1,0 +1,72 @@
+# Map Feature — Implementation Plan
+
+Extract geolocation logic into a dedicated `useUserLocation` composable and create a `DrugstoreMap` Leaflet component showing user + drugstore markers.
+
+## Proposed Changes
+
+### New Composable
+
+#### [NEW] [useUserLocation.js](file:///y:/vuejs-cc/session16/drugstores/src/composables/useUserLocation.js)
+
+Extracts all geolocation logic from [useDrugstore.js](file:///y:/vuejs-cc/session16/drugstores/src/composables/useDrugstore.js) into its own composable.
+
+| Ref / Function | Purpose |
+|---|---|
+| `userLocation` | `ref({ latitude, longitude })` — user's coordinates |
+| `locationLoading` | Boolean — waiting for geolocation |
+| `locationError` | Error string or `null` |
+| [haversineKm()](file:///y:/vuejs-cc/session16/drugstores/src/composables/useDrugstore.js#3-16) | Exposed utility to compute distance between two points |
+
+Calls `navigator.geolocation.getCurrentPosition` on `onMounted`. The Haversine function also moves here since it's location-related.
+
+---
+
+### Refactored Composable
+
+#### [MODIFY] [useDrugstore.js](file:///y:/vuejs-cc/session16/drugstores/src/composables/useDrugstore.js)
+
+- **Import** `useUserLocation` and consume `userLocation`, `locationLoading`, `locationError`, and [haversineKm](file:///y:/vuejs-cc/session16/drugstores/src/composables/useDrugstore.js#3-16) from it.
+- **Remove** the internal [getUserLocation()](file:///y:/vuejs-cc/session16/drugstores/src/composables/useDrugstore.js#53-73) function, [haversineKm()](file:///y:/vuejs-cc/session16/drugstores/src/composables/useDrugstore.js#3-16), and the `userLocation` ref.
+- **Watch** `userLocation` — when it becomes available, trigger the fetch + sort pipeline.
+- Still exports `drugstores`, `visibleDrugstores`, `limit`, `loading`, `error`, and now also re-exports `userLocation` from the location composable.
+
+---
+
+### Leaflet Dependency
+
+Install `leaflet` npm package.
+
+---
+
+### Map Component
+
+#### [NEW] [DrugstoreMap.vue](file:///y:/vuejs-cc/session16/drugstores/src/components/DrugstoreMap.vue)
+
+Props: `drugstores` (array), `userLocation` (object).
+
+- Renders a full-width Leaflet map inside the card layout.
+- **User marker** — blue circle marker at user's coordinates with popup "Tu ubicación".
+- **Drugstore markers** — green markers for each drugstore with popup showing name + address.
+- Centers map on user location; fits bounds to include all visible markers.
+- Auto-updates when `drugstores` or `userLocation` props change (via `watch`).
+- Dark map tiles from CartoDB Dark Matter to match the app theme.
+- BEM block: `.drugstore-map`, elements: `__container`.
+
+---
+
+### App Integration
+
+#### [MODIFY] [App.vue](file:///y:/vuejs-cc/session16/drugstores/src/App.vue)
+
+- Import and render `<DrugstoreMap>` between the filter controls and the card grid.
+- Pass `visibleDrugstores` and `userLocation` as props.
+
+## Verification Plan
+
+### Browser Testing
+
+1. Dev server already running — page will hot-reload.
+2. Confirm the map renders with dark tiles.
+3. Confirm user location blue marker appears.
+4. Confirm green drugstore markers appear with popups.
+5. Change filter count — verify map markers update accordingly.

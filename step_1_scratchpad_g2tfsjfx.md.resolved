@@ -1,0 +1,18 @@
+# Drugstore Verification Checklist
+
+- [x] Navigate to http://localhost:5173/
+- [x] Wait 5 seconds for loading to resolve
+- [x] Take a screenshot of the initial state
+- [x] Analyze the DOM for title, buttons, spinner, and cards
+- [x] Check console logs for errors (especially geolocation)
+- [x] Report results to the user
+
+## Findings
+- URL: http://localhost:5173/
+- Page Title: "🏥 Farmacias de Turno"
+- Subtitle: "Farmacias abiertas más cercanas a tu ubicación"
+- Filter options: [5, 10 (Active), 15, 20]
+- Drugstore cards are visible (e.g., Mendel, BOTICA LAWEN, DAMYFAR).
+- Cards show: Name, Distance (e.g., 5.0 km), Commune, Address, Phone (link if available), Hours, and Date.
+- Console logs: Clean (only vite connection messages).
+- Geolocation: The app seems to have a fallback or default location as distances are calculated and displayed without errors.

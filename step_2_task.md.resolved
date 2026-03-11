@@ -1,0 +1,16 @@
+# Map Feature
+
+## Planning
+- [x] Review existing files
+- [x] Draft implementation plan
+- [x] Get user approval
+
+## Implementation
+- [/] Install Leaflet dependency
+- [ ] Create `useUserLocation.js` composable
+- [ ] Refactor [useDrugstore.js](file:///y:/vuejs-cc/session16/drugstores/src/composables/useDrugstore.js) to consume `useUserLocation`
+- [ ] Create `DrugstoreMap.vue` component
+- [ ] Update [App.vue](file:///y:/vuejs-cc/session16/drugstores/src/App.vue) with map integration
+
+## Verification
+- [ ] Verify in browser (map, markers, filter reactivity)
